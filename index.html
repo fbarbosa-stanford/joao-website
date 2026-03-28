@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="João Barbosa — CS @ Stanford, AI Track. Transformers, language, and computation.">
+    <title>João Barbosa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scrollbar-width: thin; scrollbar-color: #1a1808 transparent; }
+
+        body {
+            font-family: 'Space Mono', 'Courier New', monospace;
+            background: #0c0b07;
+            color: #bfb494;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 5rem 2rem 4rem;
+            font-size: 13.5px;
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0.06;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 256px;
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            z-index: 11;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 2px,
+                rgba(0, 0, 0, 0.1) 2px,
+                rgba(0, 0, 0, 0.1) 4px
+            );
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 9;
+            pointer-events: none;
+            background: radial-gradient(
+                ellipse at center,
+                transparent 50%,
+                rgba(5, 4, 2, 0.55) 100%
+            );
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+        }
+
+        main {
+            position: relative;
+            z-index: 2;
+            max-width: 540px;
+            width: 100%;
+        }
+
+        /* ── hero ── */
+
+        .hero { margin-bottom: 3rem; }
+
+        h1 {
+            font-family: 'EB Garamond', 'Georgia', serif;
+            font-size: 44px;
+            font-weight: 400;
+            color: #f2e8cc;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+            text-shadow: 0 0 35px rgba(200, 170, 100, 0.1);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #5a5038;
+            margin-top: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .hero-stipple {
+            display: block;
+            width: 72px;
+            height: 8px;
+            margin-top: 1.1rem;
+            background-image: radial-gradient(circle, #4a4028 0.8px, transparent 0.8px);
+            background-size: 6px 4px;
+        }
+
+        /* ── stippled separators ── */
+
+        .sep {
+            border: none;
+            height: 3px;
+            margin: 2.8rem 0;
+            background-image: radial-gradient(circle, #30281a 0.7px, transparent 0.7px);
+            background-size: 7px 3px;
+            background-position: center;
+        }
+
+        /* ── sections ── */
+
+        section { margin-bottom: 3rem; }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 400;
+            font-style: italic;
+            color: #70643e;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.03em;
+            padding-bottom: 0.5rem;
+            background-image: radial-gradient(circle, #2a2418 0.5px, transparent 0.5px);
+            background-size: 5px 5px;
+            background-repeat: repeat-x;
+            background-position: bottom left;
+        }
+
+        .section-label::before {
+            content: '// ';
+            color: #3a3420;
+        }
+
+        /* ── typography ── */
+
+        p { margin-bottom: 1rem; }
+        p:last-child { margin-bottom: 0; }
+
+        a {
+            color: #d4a84a;
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+        a:hover {
+            color: #ecc460;
+            text-decoration: underline;
+            text-decoration-color: #5a4a20;
+            text-underline-offset: 3px;
+        }
+
+        /* ── experience entries ── */
+
+        .entry { margin-bottom: 1.6rem; }
+        .entry:last-child { margin-bottom: 0; }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .entry-place {
+            color: #e8dab0;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .entry-date {
+            color: #5a5038;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        .entry-role {
+            color: #908060;
+            font-size: 13px;
+            margin-bottom: 0.4rem;
+        }
+
+        .entry-bullets { list-style: none; }
+
+        .entry-bullets li {
+            font-size: 13px;
+            color: #9a8e72;
+            line-height: 1.65;
+            padding-left: 1.2em;
+            position: relative;
+            margin-bottom: 0.2rem;
+        }
+
+        .entry-bullets li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: #4a4230;
+            font-size: 12px;
+        }
+
+        .entry-tech {
+            font-size: 11px;
+            color: #5a5030;
+            margin-top: 0.55rem;
+            font-style: italic;
+            padding-left: 0.7em;
+            border-left: 4px solid transparent;
+            border-image: repeating-linear-gradient(
+                to bottom,
+                #3a3420 0px, #3a3420 1px,
+                transparent 1px, transparent 3px
+            ) 4;
+        }
+
+        /* ── projects ── */
+
+        .project { margin-bottom: 1.4rem; }
+        .project:last-child { margin-bottom: 0; }
+
+        .project-name {
+            color: #e8dab0;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        a.project-name:hover { color: #d4a84a; }
+
+        .project-desc {
+            color: #908060;
+            font-size: 13px;
+            margin-top: 0.15rem;
+            line-height: 1.65;
+        }
+
+        /* ── courses ── */
+
+        .course-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .course-list li {
+            font-size: 12.5px;
+            color: #80744e;
+        }
+
+        .course-list .code {
+            color: #5a5030;
+            font-size: 11.5px;
+            margin-right: 0.5rem;
+        }
+
+        /* ── contact links ── */
+
+        .links {
+            list-style: none;
+            display: flex;
+            gap: 0;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            align-items: center;
+        }
+
+        .links li { display: flex; align-items: center; }
+
+        .links li + li::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #3a3420;
+            margin: 0 1rem;
+        }
+
+        .links a { color: #6a5e3e; }
+        .links a:hover { color: #d4a84a; text-decoration: none; }
+
+        /* ── footer ── */
+
+        footer {
+            margin-top: 2.5rem;
+            font-size: 11px;
+            color: #302a18;
+            font-style: italic;
+        }
+
+        .footer-mark {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin-right: 0.4em;
+            vertical-align: -1px;
+            background-image:
+                radial-gradient(circle, #3a3420 0.7px, transparent 0.7px);
+            background-size: 3px 3px;
+            transform: rotate(45deg);
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 3rem 1.25rem 2rem; }
+            h1 { font-size: 36px; }
+            .links { gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+
+<main>
+    <div class="hero">
+        <h1>João Barbosa</h1>
+        <p class="subtitle">cs @ stanford, ai track</p>
+        <span class="hero-stipple" aria-hidden="true"></span>
+    </div>
+
+    <section>
+        <p>
+            I'm an undergrad interested in how transformers learn
+            the structure of language — attention, scaling, what
+            large language models actually represent internally.
+            Interpretability, efficient inference, the gap between
+            learned representations and linguistic intuitions.
+        </p>
+        <p>
+            Before all of this I liked cellular automata and discrete
+            computation. The background is a
+            <a href="https://en.wikipedia.org/wiki/Von_Neumann_neighborhood">von Neumann neighborhood</a>
+            automaton: four neighbors, simple rules, diamond wavefronts.
+        </p>
+    </section>
+
+    <hr class="sep">
+
+    <section>
+        <div class="section-label">experience</div>
+
+        <div class="entry">
+            <div class="entry-header">
+                <span class="entry-place">Stanford NLP Group</span>
+                <span class="entry-date">Sep 2025 – present</span>
+            </div>
+            <div class="entry-role">Undergraduate Researcher</div>
+            <ul class="entry-bullets">
+                <li>Research on transformer interpretability and attention head specialization</li>
+                <li>Probing internal representations of large language models to understand factual recall</li>
+            </ul>
+            <div class="entry-tech">PyTorch, Transformers, Python</div>
+        </div>
+
+        <div class="entry">
+            <div class="entry-header">
+                <span class="entry-place">Stanford CS Department</span>
+                <span class="entry-date">Jan – Jun 2025</span>
+            </div>
+            <div class="entry-role">Teaching Assistant, CS 106B</div>
+            <ul class="entry-bullets">
+                <li>Led weekly sections and office hours for 30+ students on recursion, data structures, and algorithmic thinking</li>
+            </ul>
+        </div>
+    </section>
+
+    <hr class="sep">
+
+    <section>
+        <div class="section-label">projects</div>
+
+        <div class="project">
+            <span class="project-name">Transformer from Scratch</span>
+            <div class="project-desc">Minimal encoder-decoder transformer trained on WMT English–Portuguese. Custom BPE tokenizer, multi-head attention, learned positional encodings.</div>
+            <div class="entry-tech">PyTorch, NumPy, SentencePiece</div>
+        </div>
+
+        <div class="project">
+            <span class="project-name">Attention Head Visualization</span>
+            <div class="project-desc">Interactive tool for visualizing attention patterns across layers and heads in pre-trained LMs. Shows how heads specialize for syntax, coreference, and position.</div>
+            <div class="entry-tech">Python, Transformers, D3.js</div>
+        </div>
+
+        <div class="project">
+            <span class="project-name">Von Neumann CA</span>
+            <div class="project-desc">The background of this page. Cellular automaton where each cell checks only its four orthogonal neighbors. Single-cell seeds produce expanding diamond wavefronts that interfere and fade.</div>
+            <div class="entry-tech">JavaScript, Canvas</div>
+        </div>
+    </section>
+
+    <hr class="sep">
+
+    <section>
+        <div class="section-label">coursework</div>
+        <ul class="course-list">
+            <li><span class="code">CS 106B</span> Programming Abstractions</li>
+            <li><span class="code">CS 107</span> Computer Organization</li>
+            <li><span class="code">CS 109</span> Probability for CS</li>
+            <li><span class="code">CS 124</span> From Languages to Information</li>
+            <li><span class="code">CS 224N</span> NLP with Deep Learning</li>
+            <li><span class="code">CS 229</span> Machine Learning</li>
+            <li><span class="code">CS 231N</span> Deep Learning for Vision</li>
+            <li><span class="code">MATH 51</span> Linear Algebra</li>
+            <li><span class="code">MATH 104</span> Applied Matrix Theory</li>
+            <li><span class="code">LING 130A</span> Syntax</li>
+        </ul>
+    </section>
+
+    <hr class="sep">
+
+    <ul class="links">
+        <li><a href="mailto:jbarbosa@stanford.edu">email</a></li>
+        <li><a href="https://github.com/joaobarbosa" target="_blank" rel="noopener">github</a></li>
+        <li><a href="https://linkedin.com/in/joaobarbosa" target="_blank" rel="noopener">linkedin</a></li>
+    </ul>
+
+    <footer><span class="footer-mark" aria-hidden="true"></span>joão barbosa, 2026</footer>
+</main>
+
+<script>
+(() => {
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    const CELL = 5;
+    const LIFESPAN = 55;
+    const SPAWN_INTERVAL = 80;
+
+    let W, H, cols, rows, grid, buf, imgData, frame;
+
+    function init() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        cols = Math.ceil(W / CELL);
+        rows = Math.ceil(H / CELL);
+        grid = new Int16Array(cols * rows);
+        buf  = new Int16Array(cols * rows);
+        imgData = null;
+        frame = 0;
+
+        for (let i = 0; i < 4; i++) {
+            const idx = ((Math.random() * rows) | 0) * cols + ((Math.random() * cols) | 0);
+            grid[idx] = LIFESPAN;
+        }
+    }
+
+    function step() {
+        buf.fill(0);
+
+        for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+                const i = y * cols + x;
+
+                if (grid[i] > 0) {
+                    buf[i] = grid[i] - 1;
+                } else {
+                    let count = 0;
+                    if (y > 0        && grid[(y - 1) * cols + x] > 0) count++;
+                    if (y < rows - 1 && grid[(y + 1) * cols + x] > 0) count++;
+                    if (x > 0        && grid[y * cols + x - 1]   > 0) count++;
+                    if (x < cols - 1 && grid[y * cols + x + 1]   > 0) count++;
+
+                    if (count === 1) buf[i] = LIFESPAN;
+                }
+            }
+        }
+
+        const tmp = grid; grid = buf; buf = tmp;
+
+        frame++;
+        if (frame % SPAWN_INTERVAL === 0) {
+            const idx = ((Math.random() * rows) | 0) * cols + ((Math.random() * cols) | 0);
+            if (grid[idx] === 0) grid[idx] = LIFESPAN;
+        }
+    }
+
+    function render() {
+        if (!imgData || imgData.width !== W || imgData.height !== H)
+            imgData = ctx.createImageData(W, H);
+
+        const d = imgData.data;
+        d.fill(0);
+
+        for (let cy = 0; cy < rows; cy++) {
+            for (let cx = 0; cx < cols; cx++) {
+                const life = grid[cy * cols + cx];
+                if (life <= 0) continue;
+
+                const t = life / LIFESPAN;
+                const v = t * 30;
+                const r = Math.round(v * 1.1);
+                const g = Math.round(v * 0.95);
+                const b = Math.round(v * 0.5);
+
+                const px = cx * CELL, py = cy * CELL;
+                for (let dy = 0; dy < CELL - 1; dy++) {
+                    const ry = py + dy;
+                    if (ry >= H) break;
+                    for (let dx = 0; dx < CELL - 1; dx++) {
+                        const rx = px + dx;
+                        if (rx >= W) break;
+                        const i = (ry * W + rx) * 4;
+                        d[i]     = r;
+                        d[i + 1] = g;
+                        d[i + 2] = b;
+                        d[i + 3] = 190;
+                    }
+                }
+            }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+    }
+
+    function tick() {
+        step();
+        render();
+        requestAnimationFrame(tick);
+    }
+
+    init();
+    window.addEventListener('resize', init);
+    requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
